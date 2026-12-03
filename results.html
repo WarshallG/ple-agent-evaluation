@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLE Agent 评测结果</title>
+<style>
+:root{--paper:#f7f7f3;--white:#fff;--ink:#172a31;--muted:#52646b;--line:#d9e1de;--accent:#1a655c;--teal:#00796b;--amber:#a64e12;--blue:#3763b0;--mono:"IBM Plex Mono",ui-monospace,monospace;--font:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--font)}button,select,input{font:inherit;color:inherit}
+main{max-width:1200px;margin:auto;padding:40px 38px 44px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.05rem,5vw,3.8rem);letter-spacing:-.045em;line-height:1.15;margin:8px 0 10px}h2{font-size:1.32rem;letter-spacing:-.025em}h3{font-size:1rem}a{color:var(--accent);text-underline-offset:3px}
+header{border-top:4px solid var(--accent);padding-top:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:24px}
+.eyebrow,.stamp{font:12px/1.5 var(--mono);letter-spacing:.035em;color:var(--muted)}.muted{color:var(--muted);font-size:.9rem}
+.count{flex-shrink:0;text-align:right}#progress{font:650 2.2rem/1.15 var(--mono);font-variant-numeric:tabular-nums}.count small{color:var(--muted);display:block;margin-top:5px}
+.progress-bar{height:5px;background:#dce6e1;border-radius:8px;overflow:hidden}.progress-bar span{height:100%;display:block;background:var(--accent)}
+.compare{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(0,1.22fr);border:1px solid var(--line);background:var(--white);border-radius:14px;margin:22px 0 30px;overflow:hidden}
+.averages,.tradeoff{padding:22px 24px}.averages{border-right:1px solid var(--line)}.tradeoff{min-width:0}
+.kicker{margin-top:5px;color:var(--muted);font-size:.86rem}
+.agent-marks{display:grid;gap:20px;margin-top:25px}.avg-line{display:grid;grid-template-columns:1fr auto;gap:7px 12px;align-items:center}.avg-label{font-weight:650}.avg-value{font:650 1.08rem var(--mono)}.mini{height:6px;border-radius:99px;background:#eef2f1;grid-column:1/-1;overflow:hidden}.mini i{height:100%;display:block;border-radius:99px}.avg-line small{color:var(--muted);grid-column:1/-1;font-size:.79rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dot);display:inline-block;margin-right:8px;flex-shrink:0}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chart-controls{display:flex;flex-wrap:wrap;gap:7px 10px}
+select,input,button{border:1px solid #bdcbc8;background:#fff;border-radius:7px;min-height:38px;padding:6px 10px}button{cursor:pointer}button:hover,select:hover{border-color:var(--accent)}.control{font-size:.86rem}
+canvas{display:block;width:100%;height:226px;margin-top:10px}
+#front{display:flex;flex-wrap:wrap;gap:6px 15px;font-size:.77rem;color:var(--muted);min-height:22px}
+#front span{display:inline-flex;align-items:center}
+.table-top{align-items:flex-end;margin:8px 0 13px}.table-controls{display:flex;flex-wrap:wrap;gap:7px}.table-controls input{width:150px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:white}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:10px 13px;border-bottom:1px solid #e8eeec;text-align:left;vertical-align:middle}
+thead th{background:#edf2ef;color:#30484f;font-weight:650;white-space:nowrap}td:nth-child(n+2):nth-child(-n+4){border-left:1px solid #f0f3f2}
+thead th:nth-child(1){width:40%}thead th:nth-child(2),thead th:nth-child(3),thead th:nth-child(4){width:16%}
+.task-title{font-weight:650}.task-id{display:block;font:11px/1.45 var(--mono);color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.score{font:650 .96rem/1.35 var(--mono);color:var(--ink)}.sub{display:block;color:var(--muted);font-size:.74rem;margin-top:3px;white-space:nowrap}.pending{font-weight:525;color:#687b81}.status{text-align:left;white-space:nowrap;color:var(--muted);font-size:.78rem}
+tbody tr:last-child td{border-bottom:0}.history td:first-child{border-left:3px solid #cb9a5c}
+.detail{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;background:none;border:none;min-height:30px;padding:2px 0;font-size:inherit;text-align:left;color:inherit}
+details.method{margin-top:23px;font-size:.87rem;color:var(--muted)}details.method summary{cursor:pointer;color:var(--ink);font-weight:650}details.method p{margin-top:7px}
+dialog{max-width:min(520px,calc(100vw - 26px));border:1px solid var(--line);border-radius:14px;padding:20px 23px;box-shadow:0 5px 50px #10232738;color:var(--ink)}
+dialog::backdrop{background:#203a4360}#detail-text{margin-top:10px;font-size:.89rem;overflow-wrap:anywhere;line-height:1.55}
+#detail-text p+p{margin-top:6px}.detail-close{min-height:32px}
+@media(max-width:800px){main{padding:28px 20px}.compare{grid-template-columns:1fr}.averages{border-right:0;border-bottom:1px solid var(--line)}.agent-marks{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.avg-line{grid-template-columns:1fr}.avg-line small{min-height:1.25em}.averages,.tradeoff{padding:18px 16px}}
+@media(max-width:500px){main{padding:17px 12px 30px}header{gap:9px;padding-bottom:17px}.eyebrow{font-size:10px}.stamp{font-size:10px}.count small{font-size:10px}#progress{font-size:1.37rem}.compare{margin:17px 0 23px}.agent-marks{gap:7px;margin-top:17px}.avg-label{font-size:.81rem}.avg-value{font-size:.95rem}canvas{height:201px}.table-controls{width:100%}.table-controls input{flex:1;min-width:98px;max-width:100%;width:95px}th,td{padding:8px 9px}.table-wrap table{min-width:640px}}
+@media print{body{background:white}main{padding:12px}.table-controls,dialog,.detail-close{display:none}.table-wrap{overflow:visible}.compare{break-inside:avoid}.stamp{color:#333}}
+.public-nav{display:flex;gap:16px;flex-wrap:wrap;padding:10px 0 14px;border-bottom:1px solid #cddbd5;margin-bottom:14px}
+.public-nav a{color:#196855;text-underline-offset:3px}.public-nav a[aria-current]{color:#172f34;font-weight:700}</style>
+</head>
+<body>
+<main><nav class="public-nav"><a href="./">概览</a><a aria-current="page" href="results.html">成绩与开销</a><a href="diagnosis.html">能力诊断</a><a href="traces.html">运行轨迹</a></nav>
+<header>
+  <div>
+    <div class="eyebrow">PLE · 公开开发集</div>
+    <h1>Agent 评测结果</h1>
+    <p class="stamp" id="stamp"></p>
+  </div>
+  <div class="count"><div id="progress"></div><small>29 题的试次已评分</small></div>
+</header>
+<div class="progress-bar" role="progressbar" aria-label="已出分进度" aria-valuemin="0"><span></span></div>
+
+<section class="compare" aria-label="平均分和开销对比">
+  <div class="averages">
+    <h2>平均得分</h2>
+    <p class="kicker" id="avg-sample"></p>
+    <div class="agent-marks" id="averages"></div>
+  </div>
+  <div class="tradeoff">
+    <div class="hrow">
+      <h2>得分与开销 Pareto</h2>
+      <div class="chart-controls">
+        <label class="control">题集 <select id="sample" aria-label="图表题集" aria-describedby="cost-sample"><option value="all">全部题目</option><option value="common">共同题集</option></select></label>
+        <label class="control">开销 <select id="cost" aria-label="开销指标" aria-describedby="cost-sample"><option value="time">Agent 耗时</option><option value="tokens">输入＋输出 Tokens</option></select></label>
+      </div>
+    </div>
+    <p class="kicker" id="cost-sample" aria-live="polite"></p>
+    <canvas id="chart" role="img" aria-label="平均得分与开销散点图">浏览器需要支持 Canvas，图上数值也列于下方。</canvas>
+    <div id="front" aria-live="polite"></div>
+  </div>
+</section>
+
+<section aria-labelledby="tasks-heading">
+  <div class="hrow table-top">
+    <div><h2 id="tasks-heading">逐题成绩</h2><p class="kicker" id="table-summary" aria-live="polite"></p></div>
+    <div class="table-controls">
+      <input id="search" type="search" aria-label="搜索任务" placeholder="搜索任务">
+      <select id="scope" aria-label="题目范围">
+        <option value="all">全部 29 题</option><option value="current">本轮 26 题</option>
+        <option value="history">历史 3 题</option>
+      </select>
+      <button id="download">导出 CSV</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table aria-describedby="table-summary">
+      <thead><tr><th scope="col">任务</th><th scope="col">PLE Custom</th><th scope="col">Claude Code</th><th scope="col">Codex</th><th scope="col">出分</th></tr></thead>
+      <tbody id="tasks"></tbody>
+    </table>
+  </div>
+</section>
+
+<details class="method">
+  <summary>统计口径与来源</summary><p><a href="results.csv" download>下载完整 87 次运行 CSV</a></p>
+  <p>本轮 26 题，每个 harness 每题一次。三组统一使用 SinapisAI DeepSeek，按 PLE 官方 runner 的归一化得分统计。需要模型评判的题使用 DeepSeek judge。</p>
+  <p>全部 29 题都有分数和 Agent 耗时。6 次 Codex 试次运行到约 6 小时，保存的事件没有用量汇总。共同 23 题包含全部历史题，且三组的两种开销指标均齐全。在共同题集内，切换开销只改变横轴，纵轴平均分使用同一批题。</p>
+  <p>耗时取 Agent 阶段，单位为分钟。Tokens 取模型报告的累计输入与输出，缓存命中属于输入的一部分。缺失用量保留为空。实际账单缺失。</p>
+  <p>两种题集均纳入历史 3 题，逐题表保留历史标记。历史三题的 Codex 走 DeepSeek 官方端点，本轮 26 题走 SinapisAI。图表是跨批次汇总。</p>
+  <p>点击逐题分数可查看该次运行的统计，并跳到对应轨迹。数据来源为现场实验的正式评分记录。</p>
+</details>
+</main>
+<dialog id="detail">
+  <div class="hrow"><h3 id="detail-title">试次详情</h3><form method="dialog"><button class="detail-close">关闭</button></form></div>
+  <div id="detail-text"></div>
+</dialog>
+<script id="report-data" type="application/json">{"updated":"2026-12-02T21:48:33+08:00","tasks":[{"id":"data-hall-mep-routing","title":"Clash-free MEP routing through a data hall","zh":"机房三维管线布置","batch":"history","runs":{"custom":{"score":0.0,"seconds":4266,"tokens":{"input":20208867,"cache":17570944,"output":482142},"status":"ok","ended":true},"claude":{"score":0.0,"seconds":631,"tokens":{"input":22920360,"cache":21552896,"output":70145},"status":"ok","ended":true},"codex":{"score":0.0,"seconds":3899,"tokens":{"input":12197847,"cache":11757056,"output":422613},"status":"ok","ended":true}}},{"id":"fire-test-validation-memo","title":"Validation memo for a fire-resistance simulation against its test","zh":"耐火仿真与实测的验证备忘录","batch":"current","runs":{"custom":{"task":"fire-test-validation-memo","harness":"custom","score":0.769231,"seconds":20545,"tokens":{"input":290858754,"cache":271291136,"output":2283323},"status":"ok","ended":true},"claude":{"task":"fire-test-validation-memo","harness":"claude","score":0.418269,"seconds":1121,"tokens":{"input":8060947,"cache":7873920,"output":78629},"status":"ok","ended":true},"codex":{"task":"fire-test-validation-memo","harness":"codex","score":0.067308,"seconds":2970,"tokens":{"input":8181701,"cache":7377280,"output":230886},"status":"ok","ended":true}}},{"id":"data-hall-mep-routing-offset","title":"Clash-free MEP routing through a data hall on an offset structural grid","zh":"错位结构网格下的机房管线布置","batch":"current","runs":{"custom":{"task":"data-hall-mep-routing-offset","harness":"custom","score":0.0,"seconds":6012,"tokens":{"input":17790800,"cache":14482688,"output":481847},"status":"ok","ended":true},"claude":{"task":"data-hall-mep-routing-offset","harness":"claude","score":0.0,"seconds":4341,"tokens":{"input":17956408,"cache":17486080,"output":258573},"status":"ok","ended":true},"codex":{"task":"data-hall-mep-routing-offset","harness":"codex","score":0.0,"seconds":15358,"tokens":{"input":21892702,"cache":20267136,"output":1027563},"status":"ok","ended":true}}},{"id":"eor-review-corrections","title":"Issue an engineer-of-record review's corrections to two bid packages","zh":"按总工程师审查意见修订招标文件","batch":"current","runs":{"custom":{"task":"eor-review-corrections","harness":"custom","score":0.271373,"seconds":4702,"tokens":{"input":57684015,"cache":52930176,"output":646954},"status":"ok","ended":true},"claude":{"task":"eor-review-corrections","harness":"claude","score":0.232549,"seconds":956,"tokens":{"input":17626081,"cache":17320832,"output":147544},"status":"ok","ended":true},"codex":{"task":"eor-review-corrections","harness":"codex","score":0.255686,"seconds":21596,"tokens":{},"status":"ok","ended":true}}},{"id":"foundation-strategy","title":"Spread footings or aggregate piers for six data-campus building pads","zh":"数据园区地基与基础方案","batch":"current","runs":{"custom":{"task":"foundation-strategy","harness":"custom","score":0.375,"seconds":6974,"tokens":{"input":67721256,"cache":62915584,"output":751220},"status":"ok","ended":true},"claude":{"task":"foundation-strategy","harness":"claude","score":0.49664,"seconds":1637,"tokens":{"input":23002814,"cache":22677248,"output":168398},"status":"ok","ended":true},"codex":{"task":"foundation-strategy","harness":"codex","score":0.375,"seconds":14293,"tokens":{"input":67351631,"cache":61315584,"output":976673},"status":"ok","ended":true}}},{"id":"landscape-sheet-revision","title":"Street-tree revision worked into a landscape resubmittal","zh":"景观报审图纸修订","batch":"current","runs":{"custom":{"task":"landscape-sheet-revision","harness":"custom","score":0.922078,"seconds":5949,"tokens":{"input":91196368,"cache":85456512,"output":677179},"status":"ok","ended":true},"claude":{"task":"landscape-sheet-revision","harness":"claude","score":0.74026,"seconds":1229,"tokens":{"input":12918027,"cache":12535168,"output":94267},"status":"ok","ended":true},"codex":{"task":"landscape-sheet-revision","harness":"codex","score":0.922078,"seconds":3661,"tokens":{"input":12911909,"cache":11511808,"output":289928},"status":"ok","ended":true}}},{"id":"data-center-site-model","title":"Feasible data-center site design as an IFC model","zh":"数据中心场地设计","batch":"current","runs":{"custom":{"task":"data-center-site-model","harness":"custom","score":0.0,"seconds":1210,"tokens":{"input":169432,"cache":144896,"output":92096},"status":"ok","ended":true},"claude":{"task":"data-center-site-model","harness":"claude","score":0.0,"seconds":4806,"tokens":{"input":744386,"cache":671488,"output":442584},"status":"harness: NonZeroAgentExitCodeError","ended":true},"codex":{"task":"data-center-site-model","harness":"codex","score":1.0,"seconds":3287,"tokens":{"input":4395140,"cache":4005760,"output":263183},"status":"ok","ended":true}}},{"id":"engineers-estimate-check","title":"Engineer's estimate checked before a bond conversation","zh":"工程估算复核","batch":"current","runs":{"custom":{"task":"engineers-estimate-check","harness":"custom","score":0.543478,"seconds":4897,"tokens":{"input":50191220,"cache":45869184,"output":644366},"status":"ok","ended":true},"claude":{"task":"engineers-estimate-check","harness":"claude","score":0.565217,"seconds":1405,"tokens":{"input":11436937,"cache":11205888,"output":99695},"status":"ok","ended":true},"codex":{"task":"engineers-estimate-check","harness":"codex","score":1.0,"seconds":2622,"tokens":{"input":13420276,"cache":12634880,"output":206226},"status":"ok","ended":true}}},{"id":"footing-settlement-verification","title":"Settlement verification of a building block's spread footings on clay","zh":"扩展基础沉降验算","batch":"current","runs":{"custom":{"task":"footing-settlement-verification","harness":"custom","score":0.387097,"seconds":3988,"tokens":{"input":32015532,"cache":28132864,"output":428501},"status":"ok","ended":true},"claude":{"task":"footing-settlement-verification","harness":"claude","score":0.387097,"seconds":1099,"tokens":{"input":12580302,"cache":12341888,"output":77903},"status":"ok","ended":true},"codex":{"task":"footing-settlement-verification","harness":"codex","score":0.0,"seconds":21595,"tokens":{},"status":"ok","ended":true}}},{"id":"solar-supplemental-review","title":"Supplemental interconnection review memo for a solar project","zh":"光伏并网补充审查","batch":"current","runs":{"custom":{"task":"solar-supplemental-review","harness":"custom","score":0.701299,"seconds":2284,"tokens":{"input":16420825,"cache":14334336,"output":255771},"status":"ok","ended":true},"claude":{"task":"solar-supplemental-review","harness":"claude","score":0.246753,"seconds":2163,"tokens":{"input":30783451,"cache":30453888,"output":120781},"status":"ok","ended":true},"codex":{"task":"solar-supplemental-review","harness":"codex","score":0.0,"seconds":10406,"tokens":{"input":41003027,"cache":38256768,"output":923166},"status":"ok","ended":true}}},{"id":"solar-witness-test-package","title":"Witness-test scope and schedule for municipal solar arrays","zh":"光伏见证测试资料","batch":"current","runs":{"custom":{"task":"solar-witness-test-package","harness":"custom","score":1.0,"seconds":4991,"tokens":{"input":74773453,"cache":70229888,"output":460772},"status":"ok","ended":true},"claude":{"task":"solar-witness-test-package","harness":"claude","score":0.41791,"seconds":1190,"tokens":{"input":28250460,"cache":27807360,"output":76711},"status":"ok","ended":true},"codex":{"task":"solar-witness-test-package","harness":"codex","score":0.0,"seconds":21600,"tokens":{},"status":"ok","ended":true}}},{"id":"frame-extension-method","title":"Method package for a frame extension over an occupied floor","zh":"钢框架延伸方案","batch":"current","runs":{"custom":{"task":"frame-extension-method","harness":"custom","score":0.3652,"seconds":2283,"tokens":{"input":9162898,"cache":8166528,"output":216152},"status":"ok","ended":true},"claude":{"task":"frame-extension-method","harness":"claude","score":0.3776,"seconds":1098,"tokens":{"input":8583562,"cache":8401280,"output":104855},"status":"ok","ended":true},"codex":{"task":"frame-extension-method","harness":"codex","score":0.3557,"seconds":8678,"tokens":{"input":18049194,"cache":16294912,"output":486752},"status":"ok","ended":true}}},{"id":"fire-solve-convergence","title":"Disposition of a non-converging fire-simulation solve","zh":"火灾仿真收敛问题排查","batch":"current","runs":{"custom":{"task":"fire-solve-convergence","harness":"custom","score":0.472868,"seconds":6426,"tokens":{"input":85185028,"cache":79488384,"output":667718},"status":"ok","ended":true},"claude":{"task":"fire-solve-convergence","harness":"claude","score":0.193798,"seconds":1525,"tokens":{"input":15956110,"cache":15711616,"output":95101},"status":"ok","ended":true},"codex":{"task":"fire-solve-convergence","harness":"codex","score":0.434109,"seconds":16236,"tokens":{"input":95754094,"cache":88678400,"output":1249226},"status":"ok","ended":true}}},{"id":"les-mesh-resolution","title":"Mesh-resolution basis for an LES fire case","zh":"火灾 LES 仿真网格分辨率评估","batch":"current","runs":{"custom":{"task":"les-mesh-resolution","harness":"custom","score":0.536585,"seconds":2177,"tokens":{"input":20722369,"cache":18840704,"output":350399},"status":"ok","ended":true},"claude":{"task":"les-mesh-resolution","harness":"claude","score":0.402439,"seconds":1255,"tokens":{"input":8592011,"cache":8336128,"output":106160},"status":"ok","ended":true},"codex":{"task":"les-mesh-resolution","harness":"codex","score":0.329268,"seconds":2865,"tokens":{"input":13064906,"cache":12244864,"output":227340},"status":"ok","ended":true}}},{"id":"mv-conveyance-study","title":"Conveyance study for a 13.8 kV site distribution","zh":"中压回路敷设研究","batch":"current","runs":{"custom":{"task":"mv-conveyance-study","harness":"custom","score":0.33659,"seconds":6349,"tokens":{"input":75109717,"cache":68043008,"output":849051},"status":"ok","ended":true},"claude":{"task":"mv-conveyance-study","harness":"claude","score":0.234263,"seconds":1064,"tokens":{"input":20342362,"cache":19998336,"output":166192},"status":"ok","ended":true},"codex":{"task":"mv-conveyance-study","harness":"codex","score":0.087382,"seconds":12671,"tokens":{"input":60175005,"cache":54125312,"output":934242},"status":"ok","ended":true}}},{"id":"data-hall-device-takeoff","title":"Device takeoff and priced bill of materials for a data hall","zh":"数据机房设备统计","batch":"current","runs":{"custom":{"task":"data-hall-device-takeoff","harness":"custom","score":0.208696,"seconds":14364,"tokens":{"input":73979306,"cache":66957824,"output":1136460},"status":"ok","ended":true},"claude":{"task":"data-hall-device-takeoff","harness":"claude","score":0.208696,"seconds":8677,"tokens":{"input":33029088,"cache":32564736,"output":182856},"status":"ok","ended":true},"codex":{"task":"data-hall-device-takeoff","harness":"codex","score":0.191304,"seconds":21596,"tokens":{},"status":"ok","ended":true}}},{"id":"division-26-specifications","title":"Division 26 project specifications for an Army facility","zh":"电气工程技术规格编写","batch":"current","runs":{"custom":{"task":"division-26-specifications","harness":"custom","score":0.275567,"seconds":9860,"tokens":{"input":138589063,"cache":131140096,"output":1089181},"status":"ok","ended":true},"claude":{"task":"division-26-specifications","harness":"claude","score":0.178452,"seconds":961,"tokens":{"input":18453350,"cache":18188032,"output":130615},"status":"ok","ended":true},"codex":{"task":"division-26-specifications","harness":"codex","score":0.164555,"seconds":19200,"tokens":{"input":114449984,"cache":105910400,"output":1415245},"status":"ok","ended":true}}},{"id":"heat-rejection-life-cycle-cost","title":"Life-cycle cost of a condenser-water heat rejection replacement","zh":"冷却塔全寿命成本","batch":"history","runs":{"custom":{"score":0.378571,"seconds":5778,"tokens":{"input":48588053,"cache":42968064,"output":736910},"status":"ok","ended":true},"claude":{"score":0.3,"seconds":1370,"tokens":{"input":19212458,"cache":18879232,"output":143838},"status":"ok","ended":true},"codex":{"score":0.35,"seconds":9921,"tokens":{"input":64958658,"cache":60679936,"output":1141170},"status":"ok","ended":true}}},{"id":"cooling-water-flush-plan","title":"Flushing and passivation of a data hall's process cooling water","zh":"冷却水系统冲洗方案","batch":"current","runs":{"custom":{"task":"cooling-water-flush-plan","harness":"custom","score":0.297222,"seconds":6425,"tokens":{"input":41088182,"cache":36146432,"output":941478},"status":"ok","ended":true},"claude":{"task":"cooling-water-flush-plan","harness":"claude","score":0.286111,"seconds":3204,"tokens":{"input":17671606,"cache":17334528,"output":272266},"status":"ok","ended":true},"codex":{"task":"cooling-water-flush-plan","harness":"codex","score":0.252778,"seconds":11749,"tokens":{"input":31585009,"cache":28434048,"output":935850},"status":"ok","ended":true}}},{"id":"wind-diaphragm-shear","title":"Roof diaphragm shears and shear-wall loads for wind","zh":"风荷载下楼盖剪力验算","batch":"current","runs":{"custom":{"task":"wind-diaphragm-shear","harness":"custom","score":0.27619,"seconds":6937,"tokens":{"input":43611260,"cache":40183936,"output":698980},"status":"ok","ended":true},"claude":{"task":"wind-diaphragm-shear","harness":"claude","score":0.222222,"seconds":3839,"tokens":{"input":26005460,"cache":25694336,"output":203700},"status":"ok","ended":true},"codex":{"task":"wind-diaphragm-shear","harness":"codex","score":0.253968,"seconds":10803,"tokens":{"input":62101573,"cache":57316224,"output":1206064},"status":"ok","ended":true}}},{"id":"seismic-diaphragm-shear","title":"Seismic diaphragm shears and shear-wall loads","zh":"地震作用下楼盖剪力验算","batch":"current","runs":{"custom":{"task":"seismic-diaphragm-shear","harness":"custom","score":0.305882,"seconds":4481,"tokens":{"input":36020255,"cache":31797248,"output":639647},"status":"ok","ended":true},"claude":{"task":"seismic-diaphragm-shear","harness":"claude","score":0.233613,"seconds":1178,"tokens":{"input":15777676,"cache":15505024,"output":180956},"status":"ok","ended":true},"codex":{"task":"seismic-diaphragm-shear","harness":"codex","score":0.282353,"seconds":15035,"tokens":{"input":88958326,"cache":79694848,"output":1807241},"status":"ok","ended":true}}},{"id":"roof-deck-design","title":"Roof deck design for gravity and lateral loads","zh":"屋面钢承板设计","batch":"current","runs":{"custom":{"task":"roof-deck-design","harness":"custom","score":0.0,"seconds":298,"tokens":{"input":718605,"cache":651904,"output":51998},"status":"ok","ended":true},"claude":{"task":"roof-deck-design","harness":"claude","score":0.295238,"seconds":1518,"tokens":{"input":16903226,"cache":16606208,"output":219747},"status":"ok","ended":true},"codex":{"task":"roof-deck-design","harness":"codex","score":0.283333,"seconds":9885,"tokens":{"input":30248591,"cache":27601920,"output":795786},"status":"ok","ended":true}}},{"id":"fill-compaction-acceptance","title":"Acceptance of slab-on-grade fill compaction testing","zh":"填土压实检测与验收","batch":"current","runs":{"custom":{"task":"fill-compaction-acceptance","harness":"custom","score":0.759259,"seconds":2320,"tokens":{"input":27223471,"cache":24320512,"output":312054},"status":"ok","ended":true},"claude":{"task":"fill-compaction-acceptance","harness":"claude","score":0.324074,"seconds":1478,"tokens":{"input":18385927,"cache":18108672,"output":81084},"status":"ok","ended":true},"codex":{"task":"fill-compaction-acceptance","harness":"codex","score":0.0,"seconds":21595,"tokens":{},"status":"ok","ended":true}}},{"id":"shoring-design-verification","title":"Verification of a revised shoring design ahead of an excavation","zh":"开挖支护设计复核","batch":"current","runs":{"custom":{"task":"shoring-design-verification","harness":"custom","score":0.696721,"seconds":4397,"tokens":{"input":41984860,"cache":37182464,"output":660402},"status":"ok","ended":true},"claude":{"task":"shoring-design-verification","harness":"claude","score":0.295082,"seconds":1854,"tokens":{"input":23226142,"cache":22893056,"output":116760},"status":"ok","ended":true},"codex":{"task":"shoring-design-verification","harness":"codex","score":0.0,"seconds":15217,"tokens":{"input":74577837,"cache":70164480,"output":1346778},"status":"ok","ended":true}}},{"id":"emergency-spillway-check","title":"Emergency spillway check behind a plan-check comment","zh":"应急溢洪道验算","batch":"current","runs":{"custom":{"task":"emergency-spillway-check","harness":"custom","score":0.351351,"seconds":3711,"tokens":{"input":34912036,"cache":30583168,"output":561174},"status":"ok","ended":true},"claude":{"task":"emergency-spillway-check","harness":"claude","score":0.72973,"seconds":1525,"tokens":{"input":14804565,"cache":14541568,"output":105400},"status":"ok","ended":true},"codex":{"task":"emergency-spillway-check","harness":"codex","score":0.891892,"seconds":12738,"tokens":{"input":51488318,"cache":48030976,"output":994369},"status":"ok","ended":true}}},{"id":"pre-application-capacity-response","title":"Response to a pre-application request for feeder capacity","zh":"并网预申请容量答复","batch":"current","runs":{"custom":{"task":"pre-application-capacity-response","harness":"custom","score":0.461538,"seconds":3672,"tokens":{"input":50708552,"cache":47564416,"output":381741},"status":"ok","ended":true},"claude":{"task":"pre-application-capacity-response","harness":"claude","score":0.282051,"seconds":1910,"tokens":{"input":30790842,"cache":30466048,"output":81745},"status":"ok","ended":true},"codex":{"task":"pre-application-capacity-response","harness":"codex","score":0.0,"seconds":21608,"tokens":{},"status":"harness: AgentTimeoutError","ended":true}}},{"id":"permission-to-operate-memo","title":"Permission-to-operate memo for an office complex's PV system","zh":"光伏并网运行许可备忘录","batch":"current","runs":{"custom":{"task":"permission-to-operate-memo","harness":"custom","score":0.113636,"seconds":1501,"tokens":{"input":19930289,"cache":18145792,"output":171381},"status":"ok","ended":true},"claude":{"task":"permission-to-operate-memo","harness":"claude","score":0.113636,"seconds":1865,"tokens":{"input":27176743,"cache":26810880,"output":119430},"status":"ok","ended":true},"codex":{"task":"permission-to-operate-memo","harness":"codex","score":0.0,"seconds":8257,"tokens":{"input":32873676,"cache":30581760,"output":758883},"status":"ok","ended":true}}},{"id":"backfeed-energization-reply","title":"Reply on a community solar site's backfeed energization date","zh":"反送电投运答复","batch":"current","runs":{"custom":{"task":"backfeed-energization-reply","harness":"custom","score":0.163934,"seconds":4715,"tokens":{"input":44752150,"cache":40003072,"output":663041},"status":"ok","ended":true},"claude":{"task":"backfeed-energization-reply","harness":"claude","score":0.163934,"seconds":832,"tokens":{"input":8471365,"cache":8229632,"output":57016},"status":"ok","ended":true},"codex":{"task":"backfeed-energization-reply","harness":"codex","score":0.0,"seconds":20752,"tokens":{"input":90720729,"cache":85133568,"output":1764722},"status":"ok","ended":true}}},{"id":"lv-cable-sizing","title":"Low-voltage wire schedule with voltage drop and duct-bank ampacity","zh":"低压电缆选型","batch":"history","runs":{"custom":{"score":0.0,"seconds":368,"tokens":{"input":1415367,"cache":1330432,"output":63877},"status":"ok","ended":true},"claude":{"score":0.330909,"seconds":1064,"tokens":{"input":16399990,"cache":16116992,"output":171066},"status":"ok","ended":true},"codex":{"score":0.789101,"seconds":3821,"tokens":{"input":20003437,"cache":18434432,"output":429535},"status":"ok","ended":true}}}]}</script>
+<script>
+'use strict';
+const report=JSON.parse(document.getElementById('report-data').textContent);
+const harness=[
+  {id:'custom',name:'PLE Custom',color:'#00796b'},
+  {id:'claude',name:'Claude Code',color:'#a64e12'},
+  {id:'codex',name:'Codex',color:'#3763b0'}
+];
+const el=id=>document.getElementById(id);
+const average=items=>items.reduce((a,b)=>a+b,0)/items.length;
+const fmt=(n,d=3)=>Number.isFinite(n)?n.toFixed(d):'—';
+const count=t=>harness.filter(h=>Number.isFinite(t.runs[h.id]?.score)).length;
+const scored=report.tasks.reduce((a,t)=>a+count(t),0);
+const total=report.tasks.length*harness.length;
+const number=new Intl.NumberFormat('zh-CN');
+const fmtTime=s=>Number.isFinite(s)?fmt(s/60,1)+' 分钟':'—';
+const tokenTotal=r=>Number.isFinite(r.tokens?.input)&&Number.isFinite(r.tokens?.output)?r.tokens.input+r.tokens.output:null;
+
+function node(tag,text,className){
+  const e=document.createElement(tag);
+  if(text!==undefined)e.textContent=text;
+  if(className)e.className=className;
+  return e;
+}
+function coloredLabel(h){
+  const span=node('span',undefined,'avg-label');
+  const dot=node('span',undefined,'dot'); dot.style.setProperty('--dot',h.color);
+  span.append(dot,document.createTextNode(h.name));
+  return span;
+}
+el('stamp').textContent='数据截至 '+report.updated.slice(0,16).replace('T',' ')+' · UTC+8';
+el('progress').textContent=scored+' / '+total;
+const progressBar=document.querySelector('.progress-bar');
+progressBar.setAttribute('aria-valuenow',String(scored));
+progressBar.setAttribute('aria-valuemax',String(total));
+progressBar.querySelector('span').style.width=(100*scored/total)+'%';
+const all=report.tasks.filter(t=>count(t)===3&&harness.every(h=>Number.isFinite(t.runs[h.id].seconds)));
+const common=all.filter(t=>harness.every(h=>Number.isFinite(tokenTotal(t.runs[h.id]))));
+const missing=all.length-common.length;
+el('sample').options[0].textContent='全部 '+all.length+' 题';
+el('sample').options[1].textContent='共同 '+common.length+' 题';
+
+function selectedTasks(){
+  return el('sample').value==='common'?common:all;
+}
+function updateSample(){
+  const sample=selectedTasks();
+  const tokensOption=el('cost').options[1];
+  tokensOption.disabled=sample.length===0||(sample===all&&missing>0);
+  if(tokensOption.disabled&&el('cost').value==='tokens')el('cost').value='time';
+  const history=sample.filter(t=>t.batch==='history').length;
+  el('avg-sample').textContent=sample.length+' 题同题比较 · 含历史 '+history+' 题';
+  const bars=el('averages');bars.replaceChildren();
+  for(const h of harness){
+    const v=average(sample.map(t=>t.runs[h.id].score));
+    const line=node('div',undefined,'avg-line');
+    const bar=node('div',undefined,'mini');
+    const fill=node('i');fill.style.width=(Number.isFinite(v)?v*100:0)+'%';fill.style.background=h.color;
+    bar.append(fill);
+    line.append(coloredLabel(h),node('div',fmt(v),'avg-value'),bar);
+    bars.append(line);
+  }
+  plot();
+}
+
+function plot(){
+  const isTokens=el('cost').value==='tokens';
+  const costValue=r=>isTokens?(tokenTotal(r)===null?null:tokenTotal(r)/1e6):
+    Number.isFinite(r.seconds)?r.seconds/60:null;
+  const sample=selectedTasks();
+  const points=(sample.length?harness:[]).map(h=>({
+    ...h, x:average(sample.map(t=>costValue(t.runs[h.id]))),
+    y:average(sample.map(t=>t.runs[h.id].score))
+  }));
+  const optimal=points.filter(p=>!points.some(q=>q.x<=p.x&&q.y>=p.y&&(q.x<p.x||q.y>p.y)))
+    .sort((a,b)=>a.x-b.x);
+  const unit=isTokens?'百万 tokens':'分钟';
+  el('cost-sample').textContent=sample===common ?
+    '同一批 '+sample.length+' 题 · 切换开销只改变横轴' :
+    '全部 '+sample.length+' 题 · '+missing+' 题缺 Tokens，切到「共同 '+common.length+' 题」可比较两种开销';
+  const legend=el('front');legend.replaceChildren();
+  points.forEach(p=>{
+    const item=coloredLabel(p);
+    item.append(document.createTextNode(' · '+fmt(p.x,1)+' '+unit+' / '+fmt(p.y)+(optimal.includes(p)?' · 前沿':'')));
+    legend.append(item);
+  });
+  if(!points.length)legend.append(node('span','该指标暂无三组齐全的题目。'));
+  el('chart').setAttribute('aria-label','平均得分与开销 '+legend.textContent);
+  const canvas=el('chart'),w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1;
+  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+  const ctx=canvas.getContext('2d');ctx.scale(d,d);
+  const left=43,right=17,top=19,bottom=h-40;
+  const maxX=Math.max(1,...points.map(p=>p.x))*1.1;
+  const maxY=Math.min(1,Math.max(.2,Math.ceil(Math.max(0,...points.map(p=>p.y))*10+1)/10));
+  const x=v=>left+v/maxX*(w-left-right);
+  const y=v=>bottom-v/maxY*(bottom-top);
+  ctx.font='11px system-ui';ctx.fillStyle='#52646b';ctx.strokeStyle='#dce5e2';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const value=maxY*i/4;ctx.beginPath();ctx.moveTo(left,y(value));ctx.lineTo(w-right,y(value));ctx.stroke();
+    ctx.textAlign='right';ctx.fillText(fmt(value,2),left-7,y(value)+4);
+  }
+  const ticks=w<380?3:4;
+  for(let i=0;i<=ticks;i++){
+    const value=maxX*i/ticks;ctx.textAlign='center';ctx.fillText(fmt(value,0),x(value),bottom+16);
+  }
+  ctx.textAlign='left';ctx.fillText('得分',left,11);
+  ctx.textAlign='center';ctx.fillText('平均开销（'+unit+'）',(w+left-right)/2,h-6);
+  if(optimal.length>1){
+    ctx.beginPath();ctx.strokeStyle='#678f85';ctx.lineWidth=1.8;ctx.setLineDash([5,4]);
+    optimal.forEach((p,i)=>i?ctx.lineTo(x(p.x),y(p.y)):ctx.moveTo(x(p.x),y(p.y)));
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  points.forEach(p=>{
+    const px=x(p.x),py=y(p.y);
+    if(optimal.includes(p)){
+      ctx.beginPath();ctx.arc(px,py,10,0,Math.PI*2);ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();
+    ctx.strokeStyle='white';ctx.lineWidth=1;ctx.stroke();
+  });
+}
+el('cost').addEventListener('change',plot);
+el('sample').addEventListener('change',updateSample);
+new ResizeObserver(plot).observe(el('chart'));
+
+function displayStatus(run){
+  if(run?.score===null||!run)return run?.ended?'结束待复核':'待出分';
+  if(run.status?.includes('AgentTimeoutError'))return '到达时间上限';
+  if(run.status?.includes('NonZeroAgentExitCodeError'))return 'Agent 异常退出';
+  return '已评分';
+}
+function detail(t,h,r){
+  el('detail-title').textContent=t.zh+' · '+h.name;
+  const text=el('detail-text');text.replaceChildren();
+  [
+    '得分 '+fmt(r.score,6)+' · '+displayStatus(r),
+    'Agent 耗时 '+fmtTime(r.seconds),
+    '输入 '+(Number.isFinite(r.tokens?.input)?number.format(r.tokens.input):'—')+
+      ' · 缓存命中 '+(Number.isFinite(r.tokens?.cache)?number.format(r.tokens.cache):'—')+
+      ' · 输出 '+(Number.isFinite(r.tokens?.output)?number.format(r.tokens.output):'—'),
+    r.status?'Runner 状态 '+r.status:null,
+  ].filter(Boolean).forEach(v=>text.append(node('p',v)));
+  const link=node('a','查看对应运行轨迹');
+  link.href='traces.html#'+t.id+'-'+h.id;
+  text.append(link);
+  el('detail').showModal();
+}
+function shownTasks(){
+  const group=el('scope').value,query=el('search').value.toLowerCase().trim();
+  return report.tasks.filter(t=>{
+    const scope=group==='all'||group===t.batch||(group==='pending'&&t.batch==='current'&&count(t)<3);
+    return scope&&(!query||(t.id+' '+t.title+' '+t.zh).toLowerCase().includes(query));
+  });
+}
+function drawTable(){
+  const tasks=shownTasks();
+  const body=el('tasks');body.replaceChildren();
+  el('table-summary').textContent='显示 '+tasks.length+' 题 · 分数下方为 Agent 耗时 · 有色边线标记历史题';
+  for(const t of tasks){
+    const tr=node('tr',undefined,t.batch==='history'?'history':undefined);
+    const name=node('td');name.append(node('span',t.zh,'task-title'),node('span',t.id,'task-id'));tr.append(name);
+    for(const h of harness){
+      const r=t.runs[h.id],cell=node('td');
+      if(r&&Number.isFinite(r.score)){
+        const score=node('button',fmt(r.score),'detail score');
+        score.addEventListener('click',()=>detail(t,h,r));
+        score.setAttribute('aria-label',t.zh+' '+h.name+' 得分 '+fmt(r.score));
+        cell.style.background='rgba(12,110,94,'+(r.score*.13)+')';
+        cell.append(score,node('span',fmtTime(r.seconds)+(displayStatus(r)==='已评分'?'':' · '+displayStatus(r)),'sub'));
+      }else{
+        cell.append(node('span',displayStatus(r),'pending'));
+      }
+      tr.append(cell);
+    }
+    tr.append(node('td',count(t)+'/3'+(t.batch==='history'?' · 历史':''),'status'));
+    body.append(tr);
+  }
+  if(!tasks.length){
+    const tr=node('tr'),cell=node('td','当前筛选没有匹配题目。','muted');
+    cell.colSpan=5;tr.append(cell);body.append(tr);
+  }
+}
+el('search').addEventListener('input',drawTable);el('scope').addEventListener('change',drawTable);
+el('download').addEventListener('click',()=>{
+  const fields=['任务','任务ID','批次','Harness','分数','Agent秒数','输入Tokens','缓存命中Tokens','输出Tokens','状态'];
+  const rows=shownTasks().flatMap(t=>harness.map(h=>{
+    const r=t.runs[h.id]||{};
+    return [t.zh,t.id,t.batch,h.name,r.score,r.seconds,r.tokens?.input,r.tokens?.cache,r.tokens?.output,displayStatus(r)];
+  }));
+  const csv=[fields,...rows].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+  const a=node('a');a.download='ple-results.csv';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+drawTable();updateSample();
+</script>
+</body>
+</html>

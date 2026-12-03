@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在 PLE 29 道工程任务上比较 PLE Custom、Claude Code 与 Codex，从 87 次运行追踪得分、开销和工程判断。">
+  <title>PLE 工业设计 Agent 实验</title>
+  <style>
+    :root{color-scheme:light;--paper:#f7f9f6;--text:#182d31;--accent:#0d624e;--muted:#455e60;--line:#cedbd4}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--text);font:1rem/1.65 Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+    nav,main,footer{max-width:1080px;margin:auto;padding-inline:32px}
+    nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding-block:16px;border-bottom:1px solid var(--line)}
+    nav strong{margin-right:auto}
+    a{color:var(--accent);text-underline-offset:4px}
+    a:focus-visible{outline:3px solid #af6d23;outline-offset:6px}
+    .hero{padding:65px 0 38px}
+    .hero p{font-size:1.12rem;max-width:39rem;margin:16px 0 0}
+    h1{font-size:clamp(2.4rem,7vw,5.4rem);letter-spacing:-.065em;line-height:1.04;margin:0;font-weight:760}
+    h2{font-size:1.45rem;margin:0}
+    .lead{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);background:#eaf1eb}
+    .lead div{padding:18px 22px}
+    .lead div+div{border-left:1px solid var(--line)}
+    .lead b{display:block;font-size:2rem;line-height:1.2;font-variant-numeric:tabular-nums}
+    .views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0 30px;border-bottom:1px solid var(--line)}
+    .views section{padding:12px 20px 26px 0}
+    .views p{margin:8px 0 0;color:var(--muted)}
+    .observation{max-width:47rem;margin:0 0 28px}
+    .observation p{margin:5px 0}
+    footer{padding-block:22px 36px;color:var(--muted);font-size:.875rem;border-top:1px solid var(--line)}
+    footer p{margin:4px 0}
+    footer .sources{display:flex;flex-wrap:wrap;gap:4px 16px}
+    @media(max-width:620px){
+      nav,main,footer{padding-inline:16px}
+      nav{gap:8px 16px}
+      nav strong{width:100%}
+      .hero{padding:36px 0 23px}
+      .lead div{padding:10px}
+      .lead b{font-size:1.65rem}
+      .lead span{font-size:.875rem}
+      .views{grid-template-columns:1fr;margin-top:16px}
+      .views section{padding:12px 0}
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="站点导航"><strong>PLE · 开发集实验</strong><a href="results.html">成绩与开销</a><a href="diagnosis.html">能力诊断</a><a href="traces.html">运行轨迹</a></nav>
+  <main>
+    <header class="hero">
+      <h1>通用 Agent 如何<br>解工业设计题</h1>
+      <p>让 PLE Custom、Claude Code 和 Codex 各做一遍 PLE 开发集。沿着工具调用和验收结果，看它们在哪些工程判断上做对了，在哪些环节掉了分。</p>
+    </header>
+    <div class="lead" aria-label="实验概况">
+      <div><b>29</b><span>工程任务</span></div>
+      <div><b>87</b><span>次运行</span></div>
+      <div><b>18 / 29</b><span>三者最高分低于 0.5 的任务</span></div>
+    </div>
+    <div class="views">
+      <section><h2><a href="results.html">成绩与开销</a></h2><p>逐题成绩、平均分，以及耗时和 Tokens 的 Pareto 对照。可<a href="results.csv" download>下载完整 CSV</a>。</p></section>
+      <section><h2><a href="diagnosis.html">能力诊断</a></h2><p>并排查看三种 Agent 的动作和结果，了解哪些环节值得用 skill 或 harness 改进。</p></section>
+      <section><h2><a href="traces.html">运行轨迹</a></h2><p>按任务和 Agent 查看 87 条公开时间线，定位工具类型、调用状态和关键动作。</p></section>
+    </div>
+    <section class="observation">
+      <h2>最常见的工程缺口</h2>
+      <p>Agent 已经会提取数据、写计算脚本和比较方案。反复失分的环节是选对有效依据、把局部条件合成整套约束，以及根据核验结果判断是否可以继续。</p>
+    </section>
+  </main>
+  <footer>
+    <p>本页汇总研究者的单轮实验。新增 26 题均通过 SinapisAI 调用 DeepSeek，早期 3 题的 Codex 走 DeepSeek 官方端点。公开轨迹提供动作摘要与工具状态。</p>
+    <p class="sources"><a href="https://github.com/google-research/ple">PLE 官方运行器</a><a href="https://arxiv.org/abs/2610.30537">PLE 论文</a><a href="https://huggingface.co/datasets/google/physical-engineerings-last-exam">数据访问说明</a></p>
+  </footer>
+</body>
+</html>

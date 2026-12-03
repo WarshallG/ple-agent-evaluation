@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>PLE Agent · 运行轨迹</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="viewer.js" defer></script>
+  <script src="data/manifest.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="identity">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><h1>Agent 轨迹</h1><div class="series" id="coverage">PLE · DeepSeek</div></div>
+    </div>
+    <div class="tasks">
+      <label for="tasks">工程任务</label>
+      <select id="tasks"></select>
+    </div>
+    <nav class="page-nav"><a href="./">概览</a><a href="results.html">成绩与开销</a><a href="diagnosis.html">能力诊断</a></nav>
+  </header>
+  <div class="workbench">
+    <aside class="sidebar" aria-label="运行列表">
+      <section class="run-section">
+        <h2>运行对照</h2>
+        <div id="runs" class="runs"></div>
+      </section>
+      <section class="run-section landmarks">
+        <h2>关键节点</h2>
+        <div id="landmarks"></div>
+      </section>
+      <section class="sidebar-note">
+        <h2>记录来源</h2>
+        <p>时间线显示工具类型、回包状态和关键动作摘要。</p>
+        <button id="show-source" class="quiet" type="button">查看来源与缺失记录 <span aria-hidden="true">↗</span></button>
+      </section>
+    </aside>
+    <main id="main" class="channel">
+      <header class="channel-head">
+        <div>
+          <p id="harness" class="eyebrow"></p>
+          <h2 id="task-title"></h2>
+          <p id="run-meta" class="run-meta"></p>
+        </div>
+        <button id="show-grade" class="button outlined" type="button">查看评分 <span aria-hidden="true">↗</span></button>
+      </header>
+      <div class="toolbar">
+        <div id="filters" class="filters" role="group" aria-label="显示记录"></div>
+        <label class="search">
+          <span aria-hidden="true"></span>
+          <input id="search" type="search" aria-label="搜索轨迹" placeholder="搜索动作、状态或步骤">
+        </label>
+      </div>
+      <section id="flow" class="flow" aria-label="Agent 工作时间线">
+        <div id="record-note" class="record-note"></div>
+        <ol id="timeline" class="timeline"></ol>
+        <div id="empty" hidden></div>
+      </section>
+      <footer class="paging">
+        <div id="page-count" role="status"></div>
+        <div>
+          <button id="prev" class="button outlined" type="button">上一页</button>
+          <button id="next" class="button outlined" type="button">下一页</button>
+        </div>
+      </footer>
+    </main>
+    <aside class="inspector" id="inspector" aria-label="运行详情">
+      <div class="inspector-tabs" role="group" aria-label="查看详情">
+        <button class="tab" data-panel="grade" type="button">官方评分</button>
+        <button class="tab" data-panel="event" type="button">步骤详情</button>
+        <button class="tab" data-panel="source" type="button">来源</button>
+      </div>
+      <div id="inspect-content" class="inspect-content"></div>
+    </aside>
+  </div>
+  <noscript>打开 JavaScript 后可浏览运行轨迹。</noscript>
+</body>
+</html>
